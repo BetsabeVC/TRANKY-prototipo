@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tranky</title>
+
+    <style>
+        :root {
+            --primary: #0284c7;
+            --secondary: #22d3ee;
+            --bg: #eefbfd;
+            --card: #ffffff;
+            --text: #0f172a;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --muted: #64748b;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(180deg, #e0f7fa, #b2ebf2);
+        }
+
+        .app {
+            max-width: 900px;
+            margin: 20px auto;
+        }
+
+        /* HEADER */
+        .header {
+            padding: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .header small {
+            color: #0369a1;
+        }
+
+        /* GRID */
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* TASK CARD */
+        .task-card {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .08);
+        }
+
+        .task-title {
+            font-weight: 600;
+        }
+
+        .task-meta small {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* CHECK */
+        .task-check input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--success);
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .task-check input:checked+.checkmark {
+            background: var(--success);
+        }
+
+        .task-check input:checked+.checkmark::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -55%);
+        }
+
+        .timer {
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .reminder {
+            font-size: 12px;
+            color: var(--secondary);
+            margin-top: 4px;
+        }
+
+        .actions {
+            padding: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <div class="header">
+            <h1>Tranky</h1>
+            <small>Modo sin conexión — todo se guarda automáticamente</small>
+        </div>
+
+        <div class="tasks-grid" id="tasksGrid"></div>
+
+        <div class="actions">
+            <button onclick="openModal()">+ Nueva tarea</button>
+        </div>
+
+    </div>
+    <!-- MODAL NUEVA TAREA -->
+    <div id="taskModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.3);">
+        <div style="
+    max-width:360px;
+    margin:10% auto;
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);">
+            <h3>Nueva tarea</h3>
+
+            <label>
+                <small>Nombre de la tarea</small>
+                <input id="taskTitle" type="text" placeholder="Ej. Diseño Digital"
+                    style="width:100%; padding:10px; margin-top:4px;">
+            </label>
+
+            <label style="display:block; margin-top:12px;">
+                <small>Fecha de entrega</small>
+                <input id="taskDate" type="date" style="width:100%; padding:10px; margin-top:4px;">
+            </label>
+
+            <div style="margin-top:16px;">
+                <button onclick="saveNewTask()" style="width:100%;">Guardar tarea</button>
+                <button onclick="closeModal()" style="width:100%; margin-top:8px; background:#e5e7eb; color:#111;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL NUEVA TAREA -->
+    <div id="taskModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.3);">
+        <div style="
+    max-width:360px;
+    margin:10% auto;
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+  ">
+            <h3>Nueva tarea</h3>
+
+            <label>
+                <small>Nombre de la tarea</small>
+                <input id="taskTitle" type="text" placeholder="Ej. Diseño Digital"
+                    style="width:100%; padding:10px; margin-top:4px;">
+            </label>
+
+            <label style="display:block; margin-top:12px;">
+                <small>Fecha de entrega</small>
+                <input id="taskDate" type="date" style="width:100%; padding:10px; margin-top:4px;">
+            </label>
+
+            <div style="margin-top:16px;">
+                <button onclick="saveNewTask()" style="width:100%;">Guardar tarea</button>
+                <button onclick="closeModal()" style="width:100%; margin-top:8px; background:#e5e7eb; color:#111;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+    ``
+
+    <script>
+        // ===== DATOS =====
+        const STORAGE_KEY = "tranky_tasks";
+
+        function getTasks() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        }
+
+        function saveTasks(tasks) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        }
+
+        // ===== RENDER =====
+        function renderTasks() {
+            const grid = document.getElementById("tasksGrid");
+            grid.innerHTML = "";
+
+            const tasks = getTasks();
+
+            tasks.forEach(task => {
+                const card = document.createElement("div");
+                card.className = "task-card";
+
+                card.innerHTML = `
+  <div class="task-title">${task.title}</div>
+
+  <div class="task-meta">
+    <small>Entrega: ${task.date}</small>
+    <small class="timer" data-deadline="${task.deadline}"></small>
+    <div class="reminder">🔔 Recordatorio activo</div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+    <label class="task-check">
+      <input type="checkbox" ${task.done ? "checked" : ""}/>
+      <div class="checkmark"></div>
+    </label>
+
+    <div style="display:flex; gap:8px;">
+      <button onclick="editTask(${task.id})" style="padding:6px 10px;">✏️</button>
+      <button onclick="deleteTask(${task.id})" style="padding:6px 10px;">🗑</button>
+    </div>
+  </div>
+`;
+
+                card.querySelector("input").addEventListener("change", () => {
+                    task.done = !task.done;
+                    saveTasks(tasks);
+                });
+
+                grid.appendChild(card);
+            });
+
+            updateTimers();
+        }
+
+        // ===== TIMERS =====
+        function updateTimers() {
+            document.querySelectorAll(".timer").forEach(timer => {
+                const diff = new Date(timer.dataset.deadline) - new Date();
+                if (diff <= 0) {
+                    timer.textContent = "⏰ Entrega vencida";
+                    timer.style.color = "var(--danger)";
+                    return;
+                }
+                const hours = diff / (1000 * 60 * 60);
+                if (hours >= 24) {
+                    timer.textContent = `📅 Faltan ${Math.ceil(hours / 24)} días`;
+                    timer.style.color = "var(--primary)";
+                } else {
+                    const h = Math.floor(hours);
+                    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    timer.textContent = `⏱️ Faltan ${h} h ${m} min`;
+                    timer.style.color = "var(--warning)";
+                }
+            });
+        }
+
+        // ===== DEMO =====
+        function addTask() {
+            const tasks = getTasks();
+            tasks.push({
+                title: "Nueva tarea",
+                date: "Próxima entrega",
+                deadline: new Date(Date.now() + 86400000 * 3).toISOString(),
+                done: false
+            });
+            saveTasks(tasks);
+            renderTasks();
+        }
+
+        // INIT
+        renderTasks();
+        setInterval(updateTimers, 60000);
+    </script>
+    <script>
+        function openModal() {
+            document.getElementById("taskModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("taskModal").style.display = "none";
+            document.getElementById("taskTitle").value = "";
+            document.getElementById("taskDate").value = "";
+        }
+
+        function saveNewTask() {
+            const title = document.getElementById("taskTitle").value.trim();
+            const date = document.getElementById("taskDate").value;
+            if (!title || !date) return;
+
+            const deadline = new Date(date + "T23:59:59").toISOString();
+            const tasks = getTasks();
+
+            if (editingTaskId) {
+                const task = tasks.find(t => t.id === editingTaskId);
+                task.title = title;
+                task.date = date;
+                task.deadline = deadline;
+                editingTaskId = null;
+            } else {
+                tasks.push({
+                    id: Date.now(),
+                    title,
+                    date,
+                    deadline,
+                    done: false
+                });
+            }
+
+            saveTasks(tasks);
+            closeModal();
+            renderTasks();
+        }
+
+        let editingTaskId = null;
+
+        function editTask(id) {
+            const task = getTasks().find(t => t.id === id);
+            if (!task) return;
+
+            editingTaskId = id;
+
+            document.getElementById("taskTitle").value = task.title;
+            document.getElementById("taskDate").value = task.date;
+            openModal();
+        }
+
+
+        tasks.push({
+            title,
+            date,
+            deadline,
+            done: false
+        });
+
+        saveTasks(tasks);
+        closeModal();
+        renderTasks();
+
+        function deleteTask(id) {
+            const tasks = getTasks().filter(t => t.id !== id);
+            saveTasks(tasks);
+            renderTasks();
+        }
+
+    </script>
+    <script>
+        function openModal() {
+            document.getElementById("taskModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("taskModal").style.display = "none";
+            document.getElementById("taskTitle").value = "";
+            document.getElementById("taskDate").value = "";
+        }
+
+        function saveNewTask() {
+            const title = document.getElementById("taskTitle").value.trim();
+            const date = document.getElementById("taskDate").value;
+
+            if (!title || !date) return;
+
+            const deadline = new Date(date + "T23:59:59").toISOString();
+            const tasks = getTasks();
+
+            tasks.push({
+                title,
+                date,
+                deadline,
+                done: false
+            });
+
+            saveTasks(tasks);
+            closeModal();
+            renderTasks();
+        }
+    </script>
+
+</body>
+
+</html>
